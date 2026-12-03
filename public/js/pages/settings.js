@@ -2,7 +2,9 @@
 
 import {
   addModerator,
+  changePassword,
   getModerators,
+  logOut,
   removeAvatar,
   removeModerator,
   updateMe,
@@ -77,6 +79,22 @@ function setUpProfile(user) {
     const link = el('a', '', 'See your profile');
     link.href = `profile.html?handle=${user.handle}`;
     profileForm.querySelector('.form-message').append(link);
+  });
+}
+
+const passwordForm = document.querySelector('#password-form');
+const logoutButton = document.querySelector('#logout-button');
+if (logoutButton) {
+  logoutButton.addEventListener('click', async () => {
+    await logOut();
+    window.location.href = 'index.html';
+  });
+}
+if (passwordForm) {
+  onSubmit(passwordForm, async (values) => {
+    await changePassword(values.currentPassword, values.newPassword);
+    passwordForm.reset();
+    showMessage(passwordForm, 'Password updated.', 'success');
   });
 }
 

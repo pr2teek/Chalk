@@ -11,6 +11,7 @@ const counter = document.querySelector('#body-count');
 // Show how much of the 5000-character limit is used, so nobody loses a long post.
 body.addEventListener('input', () => {
   counter.textContent = `${body.value.length} / 5000`;
+  counter.classList.toggle('field-hint--warn', body.value.length > 4500);
 });
 
 onSubmit(form, async (values) => {

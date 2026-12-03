@@ -8,6 +8,14 @@ import { canDelete } from './session.js';
 const section = document.querySelector('#comments');
 const list = document.querySelector('#comment-list');
 const form = document.querySelector('#comment-form');
+const commentBody = document.querySelector('#comment-body');
+const commentCounter = document.querySelector('#comment-counter');
+
+if (commentBody && commentCounter) {
+  commentBody.addEventListener('input', () => {
+    commentCounter.textContent = `${commentBody.value.length} / 1000`;
+  });
+}
 const loginNote = document.querySelector('#comment-login');
 
 let commentCount = 0;
@@ -66,6 +74,7 @@ export async function setUpComments(postId, user, onCountChange) {
     onSubmit(form, async ({ body }) => {
       const { comment } = await addComment(postId, body);
       form.reset();
+      if (commentCounter) commentCounter.textContent = '0 / 1000';
       addToList(comment, user, onCountChange);
       onCountChange(commentCount);
     });

@@ -1,11 +1,17 @@
 // The "Menu" button on phones. Small screens hide some header links, so this opens a list with all of them.
 // aria-expanded tells screen readers whether the list is open.
 
-function menuLink(href, text) {
+function menuLink(href, text, iconName) {
   const a = document.createElement('a');
   a.href = href;
-  a.textContent = text;
   a.className = 'phone-menu-link';
+  if (iconName) {
+    const icon = document.createElement('span');
+    icon.className = `icon icon--${iconName}`;
+    icon.setAttribute('aria-hidden', 'true');
+    a.append(icon);
+  }
+  a.append(document.createTextNode(text));
   return a;
 }
 
@@ -22,15 +28,19 @@ export function setUpPhoneMenu(header, items) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'menu-button';
-  button.textContent = 'Menu';
+  const icon = document.createElement('span');
+  icon.className = 'icon icon--menu';
+  icon.setAttribute('aria-hidden', 'true');
+  button.append(icon);
+  button.setAttribute('aria-label', 'Open menu');
   button.setAttribute('aria-controls', 'phone-menu');
   button.setAttribute('aria-expanded', 'false');
-  header.querySelector('.site-nav').prepend(button);
+  header.querySelector('.logo').before(button);
 
   function setOpen(open) {
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Close' : 'Menu';
+    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
 
   button.addEventListener('click', () => setOpen(panel.hidden));

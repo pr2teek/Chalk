@@ -106,6 +106,44 @@ export function getLikers(id) {
   return request('GET', `/posts/${id}/likes`);
 }
 
+export function bookmarkPost(id) {
+  return request('PUT', `/posts/${id}/bookmark`);
+}
+
+export function unbookmarkPost(id) {
+  return request('DELETE', `/posts/${id}/bookmark`);
+}
+
+export function getMyBookmarks(before) {
+  const query = new URLSearchParams();
+  if (before) query.set('before', before);
+  const qs = query.toString();
+  return request('GET', qs ? `/me/bookmarks?${qs}` : '/me/bookmarks');
+}
+
+export function changePassword(currentPassword, newPassword) {
+  return request('PUT', '/me/password', { currentPassword, newPassword });
+}
+
+export function getMyNotifications(before) {
+  const query = new URLSearchParams();
+  if (before) query.set('before', before);
+  const qs = query.toString();
+  return request('GET', qs ? `/me/notifications?${qs}` : '/me/notifications');
+}
+
+export function markNotificationsRead() {
+  return request('PUT', '/me/notifications/read');
+}
+
+export function pinPost(postId) {
+  return request('PUT', '/me/pinned-post', { postId });
+}
+
+export function unpinPost() {
+  return request('DELETE', '/me/pinned-post');
+}
+
 // ---------- Comments ----------
 
 export function getComments(postId) {

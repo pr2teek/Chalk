@@ -4,6 +4,7 @@
 export const THEMES = [
   { id: 'default', name: 'Classic' },
   { id: 'chalkboard', name: 'Chalkboard' },
+  { id: 'midnight', name: 'Midnight' },
 ];
 
 // Loads the theme's CSS file. Unknown names are ignored, so a profile can never load any other file.

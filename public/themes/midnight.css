@@ -1,0 +1,29 @@
+/* Midnight: a dark blue starry night theme. */
+
+.profile {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+
+  /* Darker tints so light text stays readable on label chips and cards */
+  --tint-red: #4c1d24;
+  --tint-purple: #312e59;
+  --tint-green: #14332b;
+  --tint-blue: #172e4d;
+  --tint-yellow: #423614;
+
+  --label-rant: var(--tint-red);
+  --label-poetry: var(--tint-purple);
+  --label-mess: var(--tint-green);
+  --label-music: var(--tint-blue);
+  --label-fixit: var(--tint-yellow);
+
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #e2e8f0, transparent),
+    radial-gradient(1.5px 1.5px at 90px 70px, #fde68a, transparent),
+    radial-gradient(1px 1px at 160px 40px, #e2e8f0, transparent),
+    radial-gradient(1px 1px at 230px 110px, #cbd5e1, transparent);
+  background-size: 260px 140px;
+}

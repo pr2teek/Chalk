@@ -18,7 +18,7 @@ export function findUserByHandle(handle) {
 export function findProfile(handle) {
   return prisma.user.findUnique({
     where: { handle },
-    include: { _count: { select: { followers: true, following: true } } },
+    include: { _count: { select: { followers: true, following: true, posts: true } } },
   });
 }
 
@@ -74,6 +74,8 @@ export function toPublicProfile(user) {
     joinedAt: user.createdAt,
     followerCount: user._count?.followers,
     followingCount: user._count?.following,
+    postCount: user._count?.posts,
+    pinnedPostId: user.pinnedPostId ?? null,
   };
 }
 
@@ -87,5 +89,10 @@ export function toMyAccount(user) {
     theme: user.theme,
     avatarUrl: user.avatarUrl,
     role: user.role,
+    pinnedPostId: user.pinnedPostId ?? null,
   };
+}
+
+export function setPinnedPost(id, pinnedPostId) {
+  return prisma.user.update({ where: { id }, data: { pinnedPostId } });
 }

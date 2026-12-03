@@ -1,6 +1,6 @@
 // profile.html?handle=inkyfox: someone's photo, bio and posts, dressed in their chosen theme.
 
-import { followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
+import { followUser, getFollowers, getFollowing, getPost, getProfile, getUserPosts, unfollowUser } from '../api.js';
 import { getUrlParam } from '../forms.js';
 import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
@@ -13,6 +13,7 @@ const loadMoreButton = document.querySelector('#load-more');
 const handle = getUrlParam('handle') || '';
 
 let oldestPostId = null;
+let pinnedPostId = null;
 
 function renderHeader(profile, user) {
   const details = el('div', 'profile-details');
@@ -56,7 +57,10 @@ function renderFollowCounts(profile) {
     openPeopleList('Following', () => getFollowing(profile.handle), 'Not following anyone yet.'),
   );
 
-  row.append(followerCountButton, following);
+  const posts = el('span', 'follow-count');
+  posts.append(el('strong', null, profile.postCount ?? 0), ` ${profile.postCount === 1 ? 'post' : 'posts'}`);
+
+  row.append(followerCountButton, following, posts);
   return row;
 }
 
@@ -98,13 +102,25 @@ function renderFollowButton(profile, user) {
 async function loadPosts(user) {
   loadMoreButton.disabled = true;
   try {
+    const isFirstPage = oldestPostId === null;
+    if (isFirstPage && pinnedPostId) {
+      try {
+        const { post: pinned } = await getPost(pinnedPostId);
+        const card = renderPostCard(pinned, user);
+        card.querySelector('.post-meta').append(el('span', 'pinned-tag', 'Pinned'));
+        list.append(card);
+      } catch {
+        // Ignore if pinned post is unavailable.
+      }
+    }
     const { posts } = await getUserPosts(handle, oldestPostId);
     for (const post of posts) {
+      if (post.id === pinnedPostId) continue;
       list.append(renderPostCard(post, user));
     }
     if (posts.length > 0) {
       oldestPostId = posts.at(-1).id;
-    } else if (oldestPostId === null) {
+    } else if (isFirstPage && !pinnedPostId) {
       list.append(renderEmptyState('No posts yet.', 'coffee'));
     }
     loadMoreButton.hidden = posts.length < 20;
@@ -118,6 +134,7 @@ async function loadPosts(user) {
 async function showProfile(user) {
   try {
     const { user: profile } = await getProfile(handle);
+    pinnedPostId = profile.pinnedPostId;
     document.title = `@${profile.handle} · Chalk`;
     applyTheme(profile.theme);
     renderHeader(profile, user);

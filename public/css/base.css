@@ -63,6 +63,51 @@
   --header-height: 64px;
 }
 
+/* Dark mode: follows device setting unless overridden with data-color-scheme on <html> */
+:root[data-color-scheme="dark"] {
+  --bg: #141413;
+  --surface: #1e1e1c;
+  --text: #f3f2ee;
+  --text-muted: #a8a6a0;
+  --border: #32322e;
+
+  --accent: #f5d469;
+  --accent-hover: #ecc544;
+  --accent-text: #191919;
+
+  --danger: #f87171;
+  --heart: #f26469;
+
+  --tint-red: #3b2322;
+  --tint-purple: #2c253d;
+  --tint-green: #203324;
+  --tint-blue: #1f2d3a;
+  --tint-yellow: #38311c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]) {
+    --bg: #141413;
+    --surface: #1e1e1c;
+    --text: #f3f2ee;
+    --text-muted: #a8a6a0;
+    --border: #32322e;
+
+    --accent: #f5d469;
+    --accent-hover: #ecc544;
+    --accent-text: #191919;
+
+    --danger: #f87171;
+    --heart: #f26469;
+
+    --tint-red: #3b2322;
+    --tint-purple: #2c253d;
+    --tint-green: #203324;
+    --tint-blue: #1f2d3a;
+    --tint-yellow: #38311c;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

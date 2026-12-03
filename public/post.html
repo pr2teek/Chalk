@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" />
 
+    <script src="js/theme-init.js"></script>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -47,6 +48,7 @@
           <div class="field">
             <label for="comment-body">Add a comment</label>
             <textarea id="comment-body" name="body" rows="3" maxlength="1000" required></textarea>
+            <p class="field-hint field-hint--right" id="comment-counter">0 / 1000</p>
             <p class="field-error" data-error-for="body"></p>
           </div>
           <div>

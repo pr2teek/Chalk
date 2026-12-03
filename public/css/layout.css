@@ -21,6 +21,8 @@
   align-items: center;
   justify-content: space-between;
   height: var(--header-height);
+  max-width: none;
+  padding-inline: var(--space-4);
 }
 
 .site-nav {
