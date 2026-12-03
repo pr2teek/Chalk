@@ -11,6 +11,15 @@ function link(href, text, className = 'nav-link') {
   return a;
 }
 
+function markActiveNavLink(nav) {
+  const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+  for (const item of nav.querySelectorAll('a')) {
+    const itemPath = new URL(item.href, window.location.origin).pathname.replace(/\/$/, '') || '/';
+    if (itemPath === currentPath) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+}
+
 function showLoggedInNav(nav, user) {
   // Links start with / so they work from any address, even the 404 page at /some/missing/page.
   nav.replaceChildren(
@@ -131,6 +140,7 @@ export async function loadSession() {
     showLoggedInNav(nav, user);
   }
   if (nav) {
+    markActiveNavLink(nav);
     setUpPhoneMenu(nav.closest('.site-header'), phoneMenuItems(user));
     setUpThemeToggle(nav);
     setUpAccountIcon(nav, user);

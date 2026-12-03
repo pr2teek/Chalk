@@ -40,6 +40,11 @@
   color: var(--text);
 }
 
+.site-nav > a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* The phone menu (client/js/menu.js). The button only shows on small screens. */
 .menu-button {
   display: inline-flex;
