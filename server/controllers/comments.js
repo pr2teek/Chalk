@@ -2,7 +2,7 @@
 
 import { readId } from '../middleware/validate.js';
 import { findPostAuthorId, postExists } from '../models/posts.js';
-import { createComment, deleteComment, findCommentAuthorId, listComments } from '../models/comments.js';
+import { createComment, deleteComment, findCommentAuthorId, findReplyParent, listComments, updateComment } from '../models/comments.js';
 import { createNotification } from '../models/notifications.js';
 import { canModerate } from '../models/users.js';
 
@@ -28,12 +28,28 @@ export async function writeComment(req, res) {
   if (!postId) {
     return res.status(404).json(POST_NOT_FOUND);
   }
-  const comment = await createComment({ postId, authorId: req.user.id, body: req.body.body });
+  const parentId = req.body.parentId ?? null;
+  if (parentId && !(await findReplyParent(postId, parentId))) {
+    return res.status(400).json({ error: 'Replies must be to a top-level comment on this post.' });
+  }
+  const comment = await createComment({ postId, authorId: req.user.id, body: req.body.body, parentId });
   const author = await findPostAuthorId(postId);
   if (author) {
     await createNotification({ userId: author.authorId, actorId: req.user.id, type: 'COMMENT', postId });
   }
   res.status(201).json({ comment });
+}
+
+export async function editComment(req, res) {
+  const id = readId(req.params.id);
+  const comment = id ? await findCommentAuthorId(id) : null;
+  if (!comment) {
+    return res.status(404).json({ error: 'That comment does not exist (or was deleted).' });
+  }
+  if (comment.authorId !== req.user.id) {
+    return res.status(403).json({ error: 'You can only edit your own comments.' });
+  }
+  res.json({ comment: await updateComment(id, req.body.body) });
 }
 
 export async function removeComment(req, res) {
@@ -48,6 +64,6 @@ export async function removeComment(req, res) {
     return res.status(403).json({ error: 'You can only delete your own comments.' });
   }
 
-  await deleteComment(id);
-  res.json({ message: 'Comment deleted.' });
+  const deletedCount = await deleteComment(id);
+  res.json({ message: 'Comment deleted.', deletedCount });
 }

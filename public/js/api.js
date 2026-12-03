@@ -150,8 +150,12 @@ export function getComments(postId) {
   return request('GET', `/posts/${postId}/comments`);
 }
 
-export function addComment(postId, body) {
-  return request('POST', `/posts/${postId}/comments`, { body });
+export function addComment(postId, body, parentId) {
+  return request('POST', `/posts/${postId}/comments`, { body, ...(parentId ? { parentId } : {}) });
+}
+
+export function editComment(id, body) {
+  return request('PATCH', `/comments/${id}`, { body });
 }
 
 export function deleteComment(id) {

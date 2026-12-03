@@ -17,12 +17,13 @@ function describe(n) {
 }
 
 function renderNotification(n) {
-  const card = el('article', 'post-card');
-  const text = el('p', 'post-body');
+  const card = el('article', 'post-card notification-card');
+  const text = el('p', 'post-body notification-text');
 
   const actorLink = el('a', '', `@${n.actor.handle}`);
   actorLink.href = `profile.html?handle=${n.actor.handle}`;
-  text.append(actorLink, ` ${describe(n)}`);
+  const description = el('span', 'notification-description', ` ${describe(n)}`);
+  text.append(actorLink, description);
 
   if (n.post) {
     const postLink = el('a', '', n.post.title || 'View post');

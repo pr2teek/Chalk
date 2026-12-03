@@ -83,6 +83,8 @@ function renderActionButton(tag, icon, className = '') {
 
 function renderActions(post, user) {
   const actions = el('div', 'post-actions');
+  const mainActions = el('div', 'post-actions-main');
+  const endActions = el('div', 'post-actions-end');
 
   // The heart likes the post; the number next to it shows who liked it.
   const likes = el('div', 'like-group');
@@ -107,7 +109,9 @@ function renderActions(post, user) {
   bookmarkButton.append(renderIcon('bookmark'));
   setUpBookmarkButton(bookmarkButton, post, user);
 
-  actions.append(likes, comments, shareButton, bookmarkButton);
+  mainActions.append(likes, comments, shareButton);
+  endActions.append(bookmarkButton);
+  actions.append(mainActions, endActions);
   return actions;
 }
 
@@ -175,6 +179,7 @@ export function renderComment(comment) {
   const item = el('article', 'comment');
   const meta = el('div', 'post-meta');
   meta.append(renderAuthor(comment.author), renderTime(comment.createdAt));
+  if (comment.editedAt) meta.append(el('span', 'comment-edited', '(edited)'));
   item.append(meta, el('p', 'comment-body', comment.body));
   return item;
 }

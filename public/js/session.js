@@ -15,7 +15,6 @@ function showLoggedInNav(nav, user) {
   // Links start with / so they work from any address, even the 404 page at /some/missing/page.
   nav.replaceChildren(
     link('/feed.html', 'Feed', 'nav-link'),
-    link('/saved.html', 'Saved', 'nav-link nav-link--extra'),
     link('/rules.html', 'Rules', 'nav-link'),
     link(`/profile.html?handle=${user.handle}`, `@${user.handle}`, 'nav-link nav-link--extra'),
     link('/write.html', 'Write', 'button button--primary button--small'),

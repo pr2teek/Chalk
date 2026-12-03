@@ -111,3 +111,52 @@ test('deleting a post deletes its comments', async () => {
   await authorBrowser.delete(`/api/posts/${post.id}`).expect(200);
   assert.equal(await prisma.comment.count(), 0);
 });
+
+
+test('authors can edit their own comments and edits are marked', async () => {
+  const post = await createPost(await createUser({ handle: 'author' }));
+  const writer = await createUser({ handle: 'writer' });
+  const browser = await logIn(writer);
+  const { body: { comment } } = await browser.post(`/api/posts/${post.id}/comments`).send({ body: 'typo' }).expect(201);
+
+  await request(app).patch(`/api/comments/${comment.id}`).send({ body: 'fixed' }).expect(401);
+  const other = await logIn(await createUser({ handle: 'other' }));
+  await other.patch(`/api/comments/${comment.id}`).send({ body: 'nope' }).expect(403);
+  await browser.patch(`/api/comments/${comment.id}`).send({ body: '  fixed  ' }).expect(200);
+  await browser.patch(`/api/comments/${comment.id}`).send({ body: '   ' }).expect(400);
+  await browser.patch(`/api/comments/${comment.id}`).send({ body: 'x'.repeat(1001) }).expect(400);
+
+  const list = await request(app).get(`/api/posts/${post.id}/comments`).expect(200);
+  assert.equal(list.body.comments[0].body, 'fixed');
+  assert.ok(list.body.comments[0].editedAt);
+});
+
+test('comments can have one level of replies, and cannot reply across posts or to replies', async () => {
+  const firstPost = await createPost(await createUser({ handle: 'author' }));
+  const secondPost = await createPost(await createUser({ handle: 'author2' }));
+  const browser = await logIn(await createUser({ handle: 'writer' }));
+  const { body: { comment: parent } } = await browser.post(`/api/posts/${firstPost.id}/comments`).send({ body: 'parent' }).expect(201);
+  const { body: { comment: reply } } = await browser
+    .post(`/api/posts/${firstPost.id}/comments`).send({ body: 'reply', parentId: parent.id }).expect(201);
+
+  await browser.post(`/api/posts/${firstPost.id}/comments`).send({ body: 'too deep', parentId: reply.id }).expect(400);
+  const otherPostComment = await browser.post(`/api/posts/${secondPost.id}/comments`).send({ body: 'elsewhere' }).expect(201);
+  await browser.post(`/api/posts/${firstPost.id}/comments`)
+    .send({ body: 'cross post', parentId: otherPostComment.body.comment.id }).expect(400);
+
+  const list = await request(app).get(`/api/posts/${firstPost.id}/comments`).expect(200);
+  assert.equal(list.body.comments.length, 1);
+  assert.deepEqual(list.body.comments[0].replies.map((item) => item.body), ['reply']);
+  const feed = await request(app).get('/api/posts').expect(200);
+  assert.equal(feed.body.posts.find((post) => post.id === firstPost.id).commentCount, 2);
+});
+
+test('deleting a parent comment also deletes its replies', async () => {
+  const post = await createPost(await createUser({ handle: 'author' }));
+  const browser = await logIn(await createUser({ handle: 'writer' }));
+  const { body: { comment: parent } } = await browser.post(`/api/posts/${post.id}/comments`).send({ body: 'parent' }).expect(201);
+  await browser.post(`/api/posts/${post.id}/comments`).send({ body: 'reply', parentId: parent.id }).expect(201);
+  const deleted = await browser.delete(`/api/comments/${parent.id}`).expect(200);
+  assert.equal(deleted.body.deletedCount, 2);
+  assert.equal(await prisma.comment.count(), 0);
+});

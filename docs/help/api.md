@@ -110,10 +110,11 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | Method | Address | Who | Does |
 |---|---|---|---|
 | GET | `/api/posts/:id/comments` | anyone | the post's comments, oldest first → `{ "comments": [ … ] }` |
-| POST | `/api/posts/:id/comments` | logged in | `{ body }` (1 to 1000 characters) → `{ "comment": { … } }` |
-| DELETE | `/api/comments/:id` | author, moderator, admin | deletes a comment → `{ "message": "Comment deleted." }` |
+| POST | `/api/posts/:id/comments` | logged in | `{ body, parentId? }` (body is 1 to 1000 characters; parentId is a top-level comment on this post) → `{ "comment": { … } }` |
+| PATCH | `/api/comments/:id` | comment author | `{ body }` (1 to 1000 characters) edits own comment → `{ "comment": { … } }` |
+| DELETE | `/api/comments/:id` | author, moderator, admin | deletes a comment and its replies → `{ "message": "Comment deleted.", "deletedCount": 1 }` |
 
-A comment looks like `{ "id", "postId", "body", "createdAt", "author": { "handle", "avatarUrl" } }`. If the post doesn't exist (or was deleted), both comment routes answer `404`.
+Comments are returned oldest first, with a `replies` array on each top-level comment. Replies are limited to one level; an invalid, cross-post, or reply-to-reply `parentId` gets `400`. A comment looks like `{ "id", "postId", "parentId", "body", "createdAt", "editedAt", "author": { "handle", "avatarUrl" }, "replies": [] }`. `editedAt` is `null` until edited. If the post doesn't exist (or was deleted), both comment routes answer `404`.
 
 ## Learn more
 
