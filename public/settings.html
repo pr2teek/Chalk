@@ -41,43 +41,51 @@
       <!-- Hidden until we know you're logged in. -->
       <div class="settings" id="settings" hidden>
         <section class="settings-section">
-          <h2>Profile photo</h2>
-          <form class="form" id="photo-form">
-            <p class="form-message" role="alert"></p>
-            <div class="photo-row">
+          <h2>Account profile</h2>
+          <div class="account-settings-grid">
+            <div class="account-preview card">
               <div id="photo-preview"></div>
-              <div class="field">
-                <label for="photo">Choose a photo of yourself</label>
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-                <p class="field-hint">JPG, PNG or WebP, up to 2 MB. It's cropped to a square.</p>
+              <div class="account-preview-details">
+                <h3 id="account-handle"></h3>
+                <p id="bio-preview" class="field-hint">Add a short bio about yourself.</p>
               </div>
             </div>
-            <div class="actions">
-              <button class="button button--primary" type="submit">Upload photo</button>
-              <button class="button" id="remove-photo" type="button" hidden>Remove photo</button>
-            </div>
-          </form>
-        </section>
 
-        <section class="settings-section">
-          <h2>Bio and theme</h2>
-          <form class="form" id="profile-form">
-            <p class="form-message" role="alert"></p>
-            <div class="field">
-              <label for="bio">Bio</label>
-              <textarea id="bio" name="bio" rows="3" maxlength="160"></textarea>
-              <p class="field-hint">A line about you, up to 160 characters.</p>
-              <p class="field-error" data-error-for="bio"></p>
+            <div class="account-edit-fields">
+              <form class="form card settings-card" id="photo-form">
+                <h3>Profile photo</h3>
+                <p class="form-message" role="alert"></p>
+                <div class="field">
+                  <label for="photo">Choose a photo of yourself</label>
+                  <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                  <p class="field-hint">JPG, PNG or WebP, up to 2 MB. It's cropped to a square.</p>
+                </div>
+                <div class="actions">
+                  <button class="button button--primary" type="submit">Upload photo</button>
+                  <button class="button" id="remove-photo" type="button" hidden>Remove photo</button>
+                </div>
+              </form>
+
+              <form class="form card settings-card" id="profile-form">
+                <h3>Bio and theme</h3>
+                <p class="form-message" role="alert"></p>
+                <div class="field">
+                  <label for="bio">Bio</label>
+                  <textarea id="bio" name="bio" rows="3" maxlength="160" placeholder="A line about you..."></textarea>
+                  <p class="field-hint">Shown on your profile, up to 160 characters.</p>
+                  <p class="field-error" data-error-for="bio"></p>
+                </div>
+                <fieldset class="field">
+                  <legend>Theme for your profile page</legend>
+                  <div class="label-choices" id="theme-choices"></div>
+                  <p class="field-hint">Want a new theme? You can make one: see docs/help/themes.md on GitHub.</p>
+                </fieldset>
+                <div>
+                  <button class="button button--primary" type="submit">Save profile</button>
+                </div>
+              </form>
             </div>
-            <fieldset class="field">
-              <legend>Theme for your profile page</legend>
-              <div class="label-choices" id="theme-choices"></div>
-              <p class="field-hint">Want a new theme? You can make one: see docs/help/themes.md on GitHub.</p>
-            </fieldset>
-            <div>
-              <button class="button button--primary" type="submit">Save</button>
-            </div>
-          </form>
+          </div>
         </section>
 
         <!-- Only the admin sees this. -->

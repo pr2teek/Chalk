@@ -4,16 +4,13 @@ function postLink(post) {
   return new URL(`post.html?id=${post.id}`, window.location.href).href;
 }
 
-// Shows a short message on the button, then puts the word back.
-function flash(text, message) {
-  text.textContent = message;
-  setTimeout(() => (text.textContent = 'Share'), 2000);
+// Announces copy feedback without adding a text label beside the share icon.
+function flash(button, message) {
+  button.setAttribute('aria-label', message);
+  setTimeout(() => button.setAttribute('aria-label', 'Share post'), 2000);
 }
 
 export function setUpShareButton(button, post) {
-  const text = button.querySelector('.action-text');
-  text.textContent = 'Share';
-
   button.addEventListener('click', async () => {
     const url = postLink(post);
 
@@ -30,7 +27,7 @@ export function setUpShareButton(button, post) {
 
     try {
       await navigator.clipboard.writeText(url);
-      flash(text, 'Link copied!');
+      flash(button, 'Link copied!');
     } catch {
       prompt('Copy this link:', url);
     }

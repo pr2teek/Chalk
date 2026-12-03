@@ -98,7 +98,8 @@ function renderActions(post, user) {
   comments.href = `post.html?id=${post.id}#comments`;
   showCommentCount(comments, post.commentCount);
 
-  const shareButton = renderActionButton('button', 'share');
+  const shareButton = renderActionButton('button', 'share', 'share-button');
+  shareButton.setAttribute('aria-label', 'Share post');
   setUpShareButton(shareButton, post);
 
   const bookmarkButton = el('button', 'bookmark-button');

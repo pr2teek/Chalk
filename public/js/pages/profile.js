@@ -2,7 +2,7 @@
 
 import { followUser, getFollowers, getFollowing, getPost, getProfile, getUserPosts, unfollowUser } from '../api.js';
 import { getUrlParam } from '../forms.js';
-import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
+import { el, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
 import { goToLogin, loadSession } from '../session.js';
 import { applyTheme } from '../themes.js';
@@ -24,8 +24,6 @@ function renderHeader(profile, user) {
   if (profile.bio) {
     details.append(el('p', 'lead', profile.bio));
   }
-  details.append(el('p', 'field-hint', joinedDate(profile.joinedAt)));
-
   details.append(renderFollowCounts(profile));
 
   if (user?.handle === profile.handle) {

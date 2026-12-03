@@ -70,14 +70,23 @@ function renderThemeChoices(currentTheme) {
 
 function setUpProfile(user) {
   const bio = profileForm.querySelector('#bio');
-  bio.value = user.bio;
+  const bioPreview = document.querySelector('#bio-preview');
+  bio.value = user.bio || '';
+  document.querySelector('#account-handle').textContent = '@' + user.handle;
+
+  function updateBioPreview() {
+    bioPreview.textContent = bio.value.trim() || 'Add a short bio about yourself.';
+  }
+
+  updateBioPreview();
+  bio.addEventListener('input', updateBioPreview);
   renderThemeChoices(user.theme);
 
   onSubmit(profileForm, async (values) => {
     await updateMe(values);
     showMessage(profileForm, 'Saved! ', 'success');
     const link = el('a', '', 'See your profile');
-    link.href = `profile.html?handle=${user.handle}`;
+    link.href = 'profile.html?handle=' + user.handle;
     profileForm.querySelector('.form-message').append(link);
   });
 }

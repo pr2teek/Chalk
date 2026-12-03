@@ -37,13 +37,27 @@ export function setUpPhoneMenu(header, items) {
   button.setAttribute('aria-expanded', 'false');
   header.querySelector('.logo').before(button);
 
+  let closeTimer;
+
   function setOpen(open) {
-    panel.hidden = !open;
+    window.clearTimeout(closeTimer);
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+
+    if (open) {
+      panel.hidden = false;
+      window.requestAnimationFrame(() => {
+        if (button.getAttribute('aria-expanded') === 'true') panel.classList.add('is-open');
+      });
+    } else {
+      panel.classList.remove('is-open');
+      closeTimer = window.setTimeout(() => {
+        if (button.getAttribute('aria-expanded') === 'false') panel.hidden = true;
+      }, 220);
+    }
   }
 
-  button.addEventListener('click', () => setOpen(panel.hidden));
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
   // Escape, or a tap anywhere outside the header, closes it.
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) {
